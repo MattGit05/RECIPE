@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Recipe Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+  :root{
+    --bg:#e0f7fa; /* light teal background */
+    --card:#ffffff; 
+    --muted:#4a6572; /* muted dark teal */
+    --accent:#009688; /* teal accent */
+    --accent-2:#26a69a; /* lighter teal accent */
+    --shadow: 0 6px 20px rgba(0,150,136,0.18);
+    font-family: 'Roboto', 'Poppins', Inter, Arial, sans-serif;
+  }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:#73264d;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:20px;
+      }
+
+  .wrap{width:100%;max-width:1100px;}
+
+  header{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+
+  header h1{
+    margin:0;
+    font-size:20px;
+    color:#ff4da6;
+  }
+
+  .controls{
+    display:flex;
+    gap:8px;
+    margin-left:auto;
+    flex-wrap:wrap;
+  }
+
+  .card{
+    background:var(--card);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:var(--shadow);
+    border:1px solid #ffcce6;
+  }
+
+  /* top area */
+  .top{
+    display:flex;
+    gap:24px;
+    align-items:flex-start;
+    margin-bottom:24px;
+    flex-wrap:wrap;
+    justify-content: space-between;
+  }
+
+  .left-panel{
+    flex:1 1 0;
+    min-width:280px;
+    max-width:calc(100% - 380px);
+  }
+
+  .right-panel{
+    width:360px;
+    min-width:320px;
+    display:flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-left: 12px;
+  }
+
+  /* Make right panel full width on small screens */
+  @media(max-width:768px){
+    .right-panel{
+      width:100%;
+      min-width: 0;
+      padding-left: 0;
+    }
+  }
+
+  /* forms and inputs */
+  label{
+    display:block;
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  textarea,
+  select{
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ffd6ea;
+    background:#fff;
+    box-sizing:border-box;
+  }
+
+  textarea{
+    min-height:90px;
+    resize:vertical;
+  }
+
+  .row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .row > *{
+    flex:1;
+    min-width:140px;
+  }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 14px;
+    border-radius:6px;
+    border:none;
+    background:var(--accent);
+    color:#fff;
+    cursor:pointer;
+    box-shadow: 0 2px 5px rgba(0,150,136,0.3);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .btn:hover {
+    background: var(--accent-2);
+    box-shadow: 0 4px 10px rgba(0,150,136,0.5);
+  }
+
+  .btn:active {
+    box-shadow: none;
+    background: var(--accent);
+  }
+
+  .btn.ghost{
+    background:transparent;
+    color:var(--accent);
+    border:1px solid var(--accent);
+    box-shadow:none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .btn.ghost:hover {
+    background: var(--accent);
+    color:#fff;
+  }
+  
+  .btn.warn {
+    background:#d32f2f;
+    box-shadow: 0 2px 5px rgba(211,47,47,0.3);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .btn.warn:hover {
+    background: #f44336;
+    box-shadow: 0 4px 10px rgba(244,67,54,0.5);
+  }
+  
+  .btn.warn:active {
+    box-shadow: none;
+    background: #d32f2f;
+  }
+  
+  .small{
+    padding:6px 8px;
+    font-size:13px;
+    border-radius:6px;
+  }
+
+  /* Adjust card styles for cleaner borders and subtle elevation */
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 4px 15px rgba(0, 150, 136, 0.1);
+    border: 1px solid #b2dfdb;
+    transition: box-shadow 0.3s ease;
+  }
+
+  .card:hover {
+    box-shadow: 0 8px 20px rgba(0, 150, 136, 0.2);
+  }
+
+  .recipe-card {
+    padding: 12px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: linear-gradient(180deg, #ffffff, #e0f2f1);
+    border: 1px solid #b2dfdb;
+    box-shadow: 0 3px 8px rgba(0, 150, 136, 0.12);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .recipe-card:hover {
+    box-shadow: 0 7px 15px rgba(0, 150, 136, 0.25);
+  }
+
+  .recipe-thumb {
+    height: 120px;
+    border-radius: 8px;
+    background: #e0f7fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: inset 0 0 8px rgba(0, 150, 136, 0.1);
+  }
+  
+  .recipe-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  
+  .recipe-thumb img:hover {
+    transform: scale(1.05);
+  }
+
+  .btn.warn{background:#ff4d88}
+
+  .small{
+    padding:6px 8px;
+    font-size:13px;
+    border-radius:8px;
+  }
+
+  /* recipe list grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:12px;
+  }
+
+  /* Lower min width on mobile for better fit */
+  @media(max-width:480px){
+    .grid{
+      grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    }
+  }
+
+  .recipe-card{
+    padding:12px;
+    border-radius:10px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    background:linear-gradient(180deg,#fff,#fff6fa);
+    border:1px solid #ffe0ef;
+  }
+
+  .recipe-thumb{
+    height:120px;
+    border-radius:8px;
+    background:#fff0f7;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  .recipe-thumb img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+
+  .meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:13px;
+    color:var(--muted);
+    flex-wrap:wrap;
+    gap:6px;
+  }
+
+  .tags{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+
+  .tag{
+    font-size:12px;
+    padding:4px 8px;
+    background:#ffe6f7;
+    border-radius:8px;
+    color:#cc3f7c;
+  }
+
+  .actions{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+
+  .fav{
+    background:transparent;
+    border:0;
+    cursor:pointer;
+    font-size:18px;
+  }
+
+  .fav.on{color:#ff66b3}
+
+  /* modal/detail view */
+  .modal-backdrop{
+    position:fixed;
+    inset:0;
+    background:rgba(255,182,210,0.45);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:50;
+  }
+
+  .modal{
+    width:100%;
+    max-width:900px;
+    background:var(--card);
+    border-radius:12px;
+    padding:16px;
+    box-shadow:var(--shadow);
+    max-height:90vh;
+    overflow:auto;
+  }
+
+  .modal-grid{
+    display:grid;
+    grid-template-columns:1fr 320px;
+    gap:12px;
+  }
+
+  /* full width in mobile */
+  @media(max-width:900px){
+    .modal-grid{
+      grid-template-columns:1fr;
+    }
+  }
+
+  .steps{counter-reset:step}
+
+  .step{
+    background:#fff6fa;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ffe3f0;
+    margin-bottom:8px;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+
+  .step::before{
+    counter-increment:step;
+    content:counter(step);
+    width:28px;
+    height:28px;
+    border-radius:999px;
+    background:#ffe0ef;
+    color:#cc3f7c;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    margin-right:8px;
+    font-weight:600;
+  }
+
+  /* ingredients checklist */
+  .ingredient{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px;
+    border-radius:8px;
+    border:1px solid #ffd6ea;
+    margin-bottom:6px;
+    background:#fff;
+  }
+
+  .checked{
+    opacity:0.5;
+    text-decoration:line-through;
+  }
+
+  /* shopping list */
+  .shopping-list{
+    margin-top:12px;
+    padding:10px;
+    border-radius:8px;
+    background:#fff;
+    border:1px dashed #ffcce6;
+  }
+
+  /* search/filter area */
+  .search-area{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+  }
+
+  .pill{
+    padding:6px 8px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid #ffe0ef;
+    font-size:13px;
+    color:#cc3f7c;
+  }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🍳 Recipe Manager</h1>
+    <div class="controls">
+      <button class="btn" id="btn-new">+ New Recipe</button>
+      <button class="btn ghost" id="btn-export">Export JSON</button>
+      <button class="btn ghost" id="btn-import">Import JSON</button>
+      <button class="btn ghost" id="btn-clear">Clear All</button>
+          </div>
+  </header>
+
+  <div class="top">
+    <div class="left-panel card">
+      <!-- search and filters -->
+      <div class="search-area" style="margin-bottom:12px">
+        <input id="q" type="text" placeholder="Search by name, ingredient, or instruction..." style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6eef0">
+        <select id="filterCategory" class="pill">
+          <option value="">All categories</option>
+          <option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Dessert</option><option>Snack</option>
+        </select>
+        <select id="sortBy" class="pill">
+          <option value="new">Newest</option>
+          <option value="fav">Favorites</option>
+          <option value="timeAsc">Time ↑</option>
+          <option value="timeDesc">Time ↓</option>
+        </select>
+      </div>
+
+      <!-- recipe grid -->
+      <div id="recipes" class="grid"></div>
+    </div>
+
+    <aside class="right-panel card">
+      <h3 style="margin-top:0">Quick actions</h3>
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <section style="display:flex;flex-direction:column;gap:8px;">
+        <label class="label" style="font-weight:600; font-size: 15px; margin-bottom: 4px;">Select recipes to build shopping list</label>
+        <div id="selectionList" style="max-height:140px;overflow:auto;padding:8px;border-radius:8px;background:#fafafa;border:1px solid #d1e3e2"></div>
+        <button class="btn" id="btn-generate" style="margin-top:4px;">Generate Shopping List</button>
+        <div id="shopping" class="shopping-list" style="display:none; margin-top:8px;"></div>
+      </section>
+
+      <hr style="margin:12px 0;border:none;border-top:1px dashed #e0f0ef">
+
+      <section style="display:flex;flex-direction:column;gap:6px;">
+        <h4 style="margin:0; font-weight:600">Cooking Schedule</h4>
+        <label for="scheduleDate" style="font-size: 13px; color: var(--muted); margin-top: 8px;">Select Date</label>
+        <input type="date" id="scheduleDate" style="padding: 6px 10px; border-radius: 8px; border: 1px solid #d1e3e2; width: 100%; box-sizing: border-box;">
+
+        <label for="scheduleRecipe" style="font-size: 13px; color: var(--muted); margin-top: 8px;">Select Recipe</label>
+        <select id="scheduleRecipe" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #d1e3e2; background: #fff; box-sizing: border-box;"></select>
+
+        <button class="btn" id="btn-addSchedule" style="margin-top: 8px;">Add to Schedule</button>
+
+        <div id="scheduleList" style="max-height:140px; overflow:auto; margin-top: 8px; padding: 8px; border-radius: 8px; background: #fafafa; border: 1px solid #d1e3e2;"></div>
+      </section>
+
+      <hr style="margin:12px 0;border:none;border-top:1px dashed #e0f0ef">
+
+      <section>
+        <h4 style="margin:0; font-weight:600">Import / Export</h4>
+        <p style="color:var(--muted);font-size:13px;margin:6px 0 0 0">Use export/import to sync with cloud or backup.</p>
+      </section>
+    </div>
+    </aside>
+  </div>
+
+  <!-- form modal (hidden) -->
+  <div id="formModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="formTitle">Add Recipe</h3>
+      <form id="recipeForm">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:260px">
+            <label>Recipe name</label>
+            <input id="name" type="text" required>
+
+            <label style="margin-top:8px">Category</label>
+            <select id="category">
+              <option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Dessert</option><option>Snack</option>
+            </select>
+
+            <div class="row" style="margin-top:8px">
+              <div><label>Prep (mins)</label><input id="prep" type="number" min="0" value="10"></div>
+              <div><label>Cook (mins)</label><input id="cook" type="number" min="0" value="20"></div>
+            </div>
+
+            <label style="margin-top:8px">Short description</label>
+            <input id="summary" type="text">
+
+            <label style="margin-top:8px">Photo (optional)</label>
+            <input id="photo" type="file" accept="image/*">
+
+            <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+              <button class="btn" type="submit">Save</button>
+              <button class="btn ghost" id="btn-cancel" type="button">Cancel</button>
+              <button class="btn warn" id="btn-delete" type="button" style="display:none;margin-left:auto">Delete</button>
+            </div>
+          </div>
+
+          <div style="flex:1;min-width:260px">
+            <label>Ingredients (one per line)</label>
+            <textarea id="ingredients" placeholder="e.g. 2 eggs"></textarea>
+
+            <label style="margin-top:8px">Step-by-step instructions (one per line)</label>
+            <textarea id="steps" placeholder="e.g. Beat eggs"></textarea>
+
+            <label style="margin-top:8px">Tags / notes (comma separated)</label>
+            <input id="tags" type="text" placeholder="e.g. quick,healthy">
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- details modal -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="detailTitle">Recipe</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn ghost" id="detailEdit">Edit</button>
+          <button class="btn" id="detailClose">Close</button>
+        </div>
+      </div>
+      <div class="modal-grid" style="margin-top:12px">
+        <div>
+          <div id="detailImage" class="recipe-thumb" style="height:220px"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <div class="meta">
+              <div><strong id="detailTime">0m</strong></div>
+              <div style="color:var(--muted)" id="detailCategory">Category</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button id="detailFav" class="fav" title="Toggle favorite">⭐</button>
+            </div>
+          </div>
+
+          <p id="detailSummary" style="color:var(--muted);margin-top:10px"></p>
+
+          <h4 style="margin-bottom:6px">Ingredients</h4>
+          <div id="ingredientList"></div>
+
+          <h4 style="margin-top:12px">Instructions</h4>
+          <div id="stepsList"></div>
+        </div>
+
+        <aside>
+          <h4>Quick info</h4>
+          <div style="margin-top:8px;color:var(--muted)">
+            <div><strong>Prep:</strong> <span id="infoPrep">0</span> mins</div>
+            <div><strong>Cook:</strong> <span id="infoCook">0</span> mins</div>
+            <div style="margin-top:8px"><strong>Tags:</strong> <span id="infoTags"></span></div>
+          </div>
+
+          <div style="margin-top:14px">
+            <button class="btn" id="btn-toFavorites">Add to Favorites</button>
+            <button class="btn ghost" id="btn-addToSelection">Add to selection</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <h4>Ingredient checklist</h4>
+            <p style="color:var(--muted);font-size:13px">Tap each item as you prepare it.</p>
+            <div id="checklistArea"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <input id="importFile" type="file" accept="application/json" style="display:none">
+</div>
+
+<script>
+/* ====== Data model & storage ====== */  
+const STORAGE_KEY = 'recipes_v1';
+let recipes = [];
+let editingId = null;
+
+function saveRecipes(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+}
+
+function loadRecipes(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    recipes = raw ? JSON.parse(raw) : [];
+  } catch(e){
+    recipes = [];
+  }
+}
+
+/* ====== Utilities ====== */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7) }
+
+function totalTime(r){ return (Number(r.prep||0) + Number(r.cook||0)) }
+
+function el(tag,props={},...children){
+  const e = document.createElement(tag);
+  Object.entries(props).forEach(([k,v])=>{
+    if(k.startsWith('on') && typeof v==='function') e.addEventListener(k.slice(2), v);
+    else if(k==='html') e.innerHTML = v;
+    else e.setAttribute(k,v);
+  });
+  children.forEach(c => { if(c==null) return; e.append(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+
+/* ====== Rendering list ====== */
+const recipesEl = document.getElementById('recipes');
+const qInput = document.getElementById('q');
+const filterCategory = document.getElementById('filterCategory');
+const sortBy = document.getElementById('sortBy');
+const selectionList = document.getElementById('selectionList');
+const shoppingEl = document.getElementById('shopping');
+
+function renderList(){
+  recipesEl.innerHTML = '';
+  const q = qInput.value.trim().toLowerCase();
+  const cat = filterCategory.value;
+  let list = recipes.slice();
+
+  // search filter
+  if(q){
+    list = list.filter(r => {
+      if(r.name.toLowerCase().includes(q)) return true;
+      if((r.summary||'').toLowerCase().includes(q)) return true;
+      if((r.tags||'').toLowerCase().includes(q)) return true;
+      if((r.ingredients||[]).join(' ').toLowerCase().includes(q)) return true;
+      if((r.steps||[]).join(' ').toLowerCase().includes(q)) return true;
+      return false;
+    });
+  }
+  // category
+  if(cat) list = list.filter(r => r.category === cat);
+
+  // sort
+  if(sortBy.value === 'new') list.sort((a,b)=> b.created - a.created);
+  if(sortBy.value === 'fav') list = list.filter(r => r.favorite).sort((a,b)=> b.updated - a.updated);
+  if(sortBy.value === 'timeAsc') list.sort((a,b)=> totalTime(a) - totalTime(b));
+  if(sortBy.value === 'timeDesc') list.sort((a,b)=> totalTime(b) - totalTime(a));
+
+  if(list.length === 0){
+    recipesEl.appendChild(el('div',{style:'padding:24px;text-align:center;color:var(--muted)'}, 'No recipes yet — click "New Recipe" to add one.'));
+    return;
+  }
+
+  list.forEach(r => {
+    const card = el('div',{class:'recipe-card'});
+    const thumb = el('div',{class:'recipe-thumb'});
+    if(r.photo) thumb.appendChild(el('img',{src:r.photo, alt:'thumb'}));
+    else thumb.appendChild(el('div',{style:'padding:10px;text-align:center;color:var(--muted)'}, r.name[0]||'R'));
+    card.appendChild(thumb);
+
+    card.appendChild(el('div',{},
+      el('div',{style:'font-weight:600'}, r.name),
+      el('div',{class:'meta'}, totalTime(r) + ' mins', el('div',{class:'tags'}, el('div',{class:'tag'}, r.category || '—')))
+    ));
+
+    if(r.summary) card.appendChild(el('div',{style:'color:var(--muted);font-size:13px'}, r.summary));
+
+    const actions = el('div',{class:'actions'});
+    const viewBtn = el('button',{class:'small', onclick:()=> openDetail(r.id)}, 'View');
+    const editBtn = el('button',{class:'small', onclick:()=> openForm(r.id)}, 'Edit');
+    const deleteBtn = el('button',{class:'small', onclick:()=> removeRecipe(r.id)}, 'Delete');
+    const favBtn = el('button',{class:'fav ' + (r.favorite ? 'on' : ''), onclick:()=> toggleFav(r.id)}, r.favorite ? '★' : '☆');
+
+    actions.append(viewBtn, editBtn, deleteBtn, favBtn);
+    card.appendChild(actions);
+    recipesEl.appendChild(card);
+  });
+
+  renderSelectionList();
+}
+
+/* ====== Selection / Shopping list ====== */
+function renderSelectionList(){
+  selectionList.innerHTML = '';
+  recipes.forEach(r => {
+    const id = 'sel-'+ r.id;
+    const row = el('div',{style:'display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f6fbfa'},
+      el('label',{}, el('input',{type:'checkbox', id:id}), ' ' + r.name),
+      el('button',{class:'small', onclick:()=> toggleSelect(r.id)}, 'Toggle')
+    );
+    selectionList.appendChild(row);
+  });
+}
+
+let selectedIds = new Set();
+function toggleSelect(id){
+  if(selectedIds.has(id)) selectedIds.delete(id);
+  else selectedIds.add(id);
+  highlightSelection();
+}
+function highlightSelection(){
+  // simple UI: show count
+  document.getElementById('btn-generate').innerText = selectedIds.size ? `Generate Shopping List (${selectedIds.size})` : 'Generate Shopping List';
+}
+
+/* generate shopping list */
+document.getElementById('btn-generate').addEventListener('click', ()=>{
+  if(selectedIds.size === 0){ alert('Select at least one recipe from the right panel.'); return; }
+  const items = {};
+  selectedIds.forEach(id => {
+    const r = recipes.find(x=>x.id===id);
+    if(!r) return;
+    (r.ingredients || []).forEach(line => {
+      const cleaned = line.trim();
+      if(!cleaned) return;
+      items[cleaned] = (items[cleaned]||0) + 1;
+    });
+  });
+  const out = Object.keys(items).map(k => `<div>${k} <small style="color:var(--muted)">(${items[k]})</small></div>`).join('');
+  shoppingEl.style.display = 'block';
+  shoppingEl.innerHTML = `<strong>Shopping List</strong><div style="margin-top:8px">${out}</div>`;
+});
+
+/* ====== CRUD: add/edit/delete ====== */
+const formModal = document.getElementById('formModal');
+const detailModal = document.getElementById('detailModal');
+
+document.getElementById('btn-new').addEventListener('click', ()=> openForm());
+document.getElementById('btn-cancel').addEventListener('click', closeForm);
+document.getElementById('detailClose').addEventListener('click', closeDetail);
+document.getElementById('btn-delete').addEventListener('click', ()=> {
+  if(!editingId) return;
+  if(confirm('Delete this recipe?')) { removeRecipe(editingId); closeForm(); }
+});
+
+function openForm(id=null){
+  editingId = id;
+  formModal.style.display = 'flex';
+  document.getElementById('formTitle').innerText = id ? 'Edit Recipe' : 'Add Recipe';
+  document.getElementById('btn-delete').style.display = id ? 'inline-block' : 'none';
+
+  // load values if editing
+  if(id){
+    const r = recipes.find(x=>x.id===id);
+    if(!r) return;
+    document.getElementById('name').value = r.name || '';
+    document.getElementById('category').value = r.category || 'Dinner';
+    document.getElementById('prep').value = r.prep || 0;
+    document.getElementById('cook').value = r.cook || 0;
+    document.getElementById('summary').value = r.summary || '';
+    document.getElementById('ingredients').value = (r.ingredients || []).join('\\n');
+    document.getElementById('steps').value = (r.steps || []).join('\\n');
+    document.getElementById('tags').value = r.tags || '';
+  } else {
+    document.getElementById('recipeForm').reset();
+  }
+}
+
+function closeForm(){
+  editingId = null;
+  formModal.style.display = 'none';
+}
+
+function removeRecipe(id){
+  recipes = recipes.filter(r => r.id !== id);
+  saveRecipes(); renderList();
+}
+
+function toggleFav(id){
+  const r = recipes.find(x=>x.id===id);
+  if(!r) return;
+  r.favorite = !r.favorite;
+  r.updated = Date.now();
+  saveRecipes(); renderList();
+}
+
+/* form submit */
+document.getElementById('recipeForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const category = document.getElementById('category').value;
+  const prep = Number(document.getElementById('prep').value) || 0;
+  const cook = Number(document.getElementById('cook').value) || 0;
+  const summary = document.getElementById('summary').value.trim();
+  const tags = document.getElementById('tags').value.trim();
+  const ingredientsText = document.getElementById('ingredients').value;
+  const stepsText = document.getElementById('steps').value;
+  const photoFile = document.getElementById('photo').files[0];
+
+  let photoData = null;
+  if(photoFile){
+    photoData = await toDataURL(photoFile);
+  } else if(editingId){
+    const existing = recipes.find(x=>x.id===editingId);
+    photoData = existing ? existing.photo : null;
+  }
+
+  const recipe = {
+    id: editingId || uid(),
+    name, category, prep, cook, summary, tags,
+    ingredients: ingredientsText.split('\\n').map(s=>s.trim()).filter(Boolean),
+    steps: stepsText.split('\\n').map(s=>s.trim()).filter(Boolean),
+    photo: photoData,
+    favorite: editingId ? (recipes.find(x=>x.id===editingId).favorite || false) : false,
+    created: editingId ? recipes.find(x=>x.id===editingId).created : Date.now(),
+    updated: Date.now()
+  };
+
+  if(editingId){
+    recipes = recipes.map(r => r.id===editingId ? recipe : r);
+  } else {
+    recipes.push(recipe);
+  }
+
+  saveRecipes();
+  closeForm();
+  renderList();
+});
+
+/* convert file to dataURL */
+function toDataURL(file){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = ()=> res(fr.result);
+    fr.onerror = rej;
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ====== Detail view ====== */
+let currentDetailId = null;
+function openDetail(id){
+  currentDetailId = id;
+  const r = recipes.find(x=>x.id===id);
+  if(!r) return;
+  detailModal.style.display = 'flex';
+  document.getElementById('detailTitle').innerText = r.name;
+  const imgWrap = document.getElementById('detailImage');
+  imgWrap.innerHTML = '';
+  if(r.photo) imgWrap.appendChild(el('img',{src:r.photo}));
+  else imgWrap.appendChild(el('div',{style:'padding:12px;color:var(--muted)'}, r.name[0]||'?'));
+
+  document.getElementById('detailTime').innerText = totalTime(r) + ' mins';
+  document.getElementById('detailCategory').innerText = r.category || '';
+  document.getElementById('detailSummary').innerText = r.summary || '';
+  document.getElementById('infoPrep').innerText = r.prep || 0;
+  document.getElementById('infoCook').innerText = r.cook || 0;
+  document.getElementById('infoTags').innerText = r.tags || '';
+
+  // ingredients
+  const ingWrap = document.getElementById('ingredientList'); ingWrap.innerHTML = '';
+  (r.ingredients||[]).forEach(it => {
+    ingWrap.appendChild(el('div',{class:'ingredient'}, el('div',{},it)));
+  });
+
+  // steps
+  const stepsWrap = document.getElementById('stepsList'); stepsWrap.innerHTML = '';
+  (r.steps||[]).forEach(s => stepsWrap.appendChild(el('div',{class:'step'}, s)));
+
+  // checklist
+  const checklist = document.getElementById('checklistArea'); checklist.innerHTML = '';
+  (r.ingredients||[]).forEach((it, idx) => {
+    const cb = el('input',{type:'checkbox', id:'cb-'+idx});
+    const line = el('div',{class:'ingredient', style:'justify-content:flex-start'},
+      cb,
+      el('div',{},it)
+    );
+    cb.addEventListener('change', ()=> {
+      if(cb.checked) line.classList.add('checked'); else line.classList.remove('checked');
+    });
+    checklist.appendChild(line);
+  });
+
+  // favorite toggle
+  document.getElementById('detailFav').innerText = r.favorite ? '⭐' : '☆';
+  document.getElementById('detailFav').onclick = ()=> { toggleFav(id); openDetail(id); };
+  document.getElementById('detailEdit').onclick = ()=> { openForm(id); closeDetail(); };
+
+  // add to selection
+  document.getElementById('btn-addToSelection').onclick = ()=> { selectedIds.add(id); highlightSelection(); alert('Added to selection'); };
+
+}
+
+function closeDetail(){ detailModal.style.display = 'none'; currentDetailId = null; }
+
+/* ====== Import / Export / Clear ====== */
+document.getElementById('btn-export').addEventListener('click', ()=>{
+  const data = JSON.stringify(recipes, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'recipes.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('btn-import').addEventListener('click', ()=> document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', (ev)=>{
+  const f = ev.target.files[0]; if(!f) return;
+  const fr = new FileReader();
+  fr.onload = ()=> {
+    try {
+      const imported = JSON.parse(fr.result);
+      if(!Array.isArray(imported)) throw new Error('Not an array');
+      recipes = imported; saveRecipes(); renderList(); alert('Imported ' + recipes.length + ' recipes.');
+    } catch(err){ alert('Import failed: ' + err.message); }
+  };
+  fr.readAsText(f);
+});
+
+document.getElementById('btn-clear').addEventListener('click', ()=>{
+  if(confirm('Clear all local recipes? This cannot be undone.')){ recipes = []; saveRecipes(); renderList(); }
+});
+
+/* ====== listeners: search/filter ====== */
+[qInput, filterCategory, sortBy].forEach(elm => elm.addEventListener('input', ()=> renderList()));
+
+/* ====== initial load ====== */
+let schedules = [];
+const SCHEDULE_STORAGE_KEY = 'schedules_v1';
+
+// Load schedules from localStorage
+function loadSchedules() {
+  try {
+    const raw = localStorage.getItem(SCHEDULE_STORAGE_KEY);
+    schedules = raw ? JSON.parse(raw) : [];
+  } catch(e) {
+    schedules = [];
+  }
+}
+
+// Save schedules to localStorage
+function saveSchedules() {
+  localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(schedules));
+}
+
+// Add schedule item
+function addSchedule(recipeId, date) {
+  if(!recipeId || !date) return false;
+  const id = uid();
+  schedules.push({ id, recipeId, date });
+  saveSchedules();
+  renderScheduleList();
+  return true;
+}
+
+// Remove schedule item by id
+function removeSchedule(id) {
+  schedules = schedules.filter(s => s.id !== id);
+  saveSchedules();
+  renderScheduleList();
+}
+
+// Render schedule list UI
+function renderScheduleList() {
+  const scheduleList = document.getElementById('scheduleList');
+  scheduleList.innerHTML = '';
+
+  if(schedules.length === 0){
+    scheduleList.appendChild(el('div', {style: 'color: var(--muted); text-align: center; font-size: 13px;'}, 'No cooking schedule added.'));
+    return;
+  }
+
+  // Sort schedules by date ascending
+  let sorted = schedules.slice().sort((a,b) => new Date(a.date) - new Date(b.date));
+
+  sorted.forEach(s => {
+    const recipe = recipes.find(r => r.id === s.recipeId);
+    if(!recipe) return; // skip if recipe not found
+    const displayDate = new Date(s.date).toLocaleDateString();
+
+    const item = el('div', {style:'display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid #f6fbfa; font-size: 14px;'},
+      el('div', {}, `${displayDate}: ${recipe.name}`),
+      el('button', {
+        className:'small',
+        onclick: () => { removeSchedule(s.id); }
+      }, 'Remove')
+    );
+    scheduleList.appendChild(item);
+  });
+}
+
+// Populate scheduleRecipe dropdown options
+function populateScheduleRecipes() {
+  const dropdown = document.getElementById('scheduleRecipe');
+  dropdown.innerHTML = '';
+  recipes.forEach(r => {
+    const option = el('option', {value: r.id}, r.name);
+    dropdown.appendChild(option);
+  });
+}
+
+// Add schedule button click handler
+document.getElementById('btn-addSchedule').addEventListener('click', () => {
+  const dateInput = document.getElementById('scheduleDate');
+  const recipeSelect = document.getElementById('scheduleRecipe');
+  const date = dateInput.value;
+  const recipeId = recipeSelect.value;
+  
+  if(!date) {
+    alert('Please select a cooking date.');
+    return;
+  }
+  if(!recipeId) {
+    alert('Please select a recipe.');
+    return;
+  }
+  if(addSchedule(recipeId, date)) {
+    dateInput.value = '';
+  }
+});
+
+// Modify renderList to populate scheduleRecipe dropdown whenever recipes change
+const originalRenderList = renderList;
+renderList = function(){
+  originalRenderList();
+  populateScheduleRecipes();
+  renderScheduleList();
+}
+
+// Enhanced generate shopping list button: toggle between selection and schedule
+let shoppingListSource = 'selection'; // 'selection' or 'schedule'
+
+function generateShoppingList() {
+  let items = {};
+
+  if(shoppingListSource === 'selection') {
+    if(selectedIds.size === 0){
+      alert('Select at least one recipe from the right panel.');
+      return;
+    }
+    selectedIds.forEach(id => {
+      const r = recipes.find(x=>x.id===id);
+      if(!r) return;
+      (r.ingredients || []).forEach(line => {
+        const cleaned = line.trim();
+        if(!cleaned) return;
+        items[cleaned] = (items[cleaned]||0) + 1;
+      });
+    });
+  } else if(shoppingListSource === 'schedule') {
+    if(schedules.length === 0){
+      alert('No cooking schedule available to generate shopping list.');
+      return;
+    }
+    schedules.forEach(s => {
+      const r = recipes.find(x => x.id === s.recipeId);
+      if(!r) return;
+      (r.ingredients || []).forEach(line => {
+        const cleaned = line.trim();
+        if(!cleaned) return;
+        items[cleaned] = (items[cleaned] || 0) + 1;
+      });
+    });
+  }
+
+  const out = Object.keys(items).map(k => `<div>${k} <small style="color:var(--muted)">(${items[k]})</small></div>`).join('');
+  shoppingEl.style.display = 'block';
+  shoppingEl.innerHTML = `<strong>Shopping List</strong><div style="margin-top:8px">${out}</div>`;
+}
+
+// Override existing event listener to generate shopping list with toggle
+document.getElementById('btn-generate').removeEventListener('click', ()=>{});
+document.getElementById('btn-generate').addEventListener('click', generateShoppingList);
+
+// Add toggle button to switch between selection and schedule shopping list
+function addShoppingListToggle() {
+  const controlsDiv = document.querySelector('.right-panel > div');
+  if (!controlsDiv) return;
+
+  const toggleDiv = el('div', {style:'margin-top:8px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;'});
+  
+  const selBtn = el('button', {className: 'btn small', style:'flex:1;'}, 'Selection List');
+  const schedBtn = el('button', {className: 'btn ghost small', style:'flex:1;'}, 'Cooking Schedule');
+
+  selBtn.addEventListener('click', () => {
+    shoppingListSource = 'selection';
+    selBtn.classList.add('btn');
+    selBtn.classList.remove('btn', 'ghost');
+    schedBtn.classList.add('btn', 'ghost');
+    schedBtn.classList.remove('btn');
+    highlightSelection();
+  });
+
+  schedBtn.addEventListener('click', () => {
+    shoppingListSource = 'schedule';
+    schedBtn.classList.add('btn');
+    schedBtn.classList.remove('btn', 'ghost');
+    selBtn.classList.add('btn', 'ghost');
+    selBtn.classList.remove('btn');
+  });
+
+  toggleDiv.appendChild(selBtn);
+  toggleDiv.appendChild(schedBtn);
+
+  controlsDiv.insertBefore(toggleDiv, document.getElementById('btn-generate'));
+}
+
+// Initialize schedules and UI on load
+loadSchedules();
+populateScheduleRecipes();
+renderScheduleList();
+addShoppingListToggle();
+
+/* optionally create sample if empty */
+if(recipes.length === 0){
+  const sample = {
+    id: uid(), name: 'Classic Pancakes', category:'Breakfast', prep:10, cook:8,
+    summary:'Fluffy pancakes with maple syrup.',
+    ingredients:['1 cup flour','2 tbsp sugar','1 egg','1 cup milk','1 tsp baking powder','Pinch of salt'],
+    steps:['Mix dry ingredients','Whisk in wet ingredients','Heat pan and pour batter','Flip when bubbles form','Serve warm with syrup'],
+    photo: null, favorite: false, tags:'sweet, quick', created:Date.now(), updated:Date.now()
+  };
+  recipes.push(sample); saveRecipes(); renderList();
+}
+</script>
+</body>
+</html>
+     
